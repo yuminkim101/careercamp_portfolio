@@ -96,6 +96,10 @@ export const HOW=[
 /* 바로 보기 표지. 피그마 표지 장표 */
 export const COVER={left:'PRODUCT MANAGER', right:'PORTFOLIO', word:'FOCUS', line:'쉽게 지나치는 것까지 <em>깊이</em> 들여다보고,<br>발견한 <em>기회</em>를 <em>제품</em>으로 만듭니다.', name:'김유민입니다.', email:'yumin.kim101@gmail.com'};
 export const TOC={label:'목차', title:'주요 프로젝트와 성과'};
+/* 휴대폰에서 장표 크게 보기 */
+export const ZOOM={open:'크게 보기', close:'닫기', hint:'옆으로 밀어서 보세요'};
+/* 포트폴리오 PDF. 지원용으로 쓸 때 url에 파일 경로를 넣으면 버튼이 켜진다 (지금은 비활성) */
+export const PDF={url:null, label:'포트폴리오 PDF 받기', short:'PDF 받기', off:'지원용 포트폴리오에서 제공합니다'};
 /* 사우나 고요 외 프로젝트의 개요 아래 안내 장표 */
 export const DETAIL_NOTE={label:'상세', lines:['상세 내용은 지원용 포트폴리오에 담았습니다.','웹에서는 개요만 공개합니다.']};
 /* 강점 장표 제목 */
@@ -109,3 +113,15 @@ export const CASE_SECTIONS=[
   ['결과','숫자, 전후 비교, 화면'],
   ['배운 점','다음에 다르게 할 것'],
   ['링크','GitHub, 배포 주소, 시연 영상']];
+
+/* 도장을 다 모으면 가는 고요 카페 */
+export const CAFE={name:'고요 카페', locked:'장소 다섯 곳을 모두 둘러보면 갈 수 있어요', chalk:['천천히','쉬어 가세요'], door:'사우나', goyo:'고요지기',
+  done:{title:'토토노우 완료', lines:['다섯 곳을 모두 둘러보셨어요.','고요 카페에서 음료와 구운란을 드릴게요!'], go:'고요 카페로 가기', close:'닫기'},
+  ready:'카운터의 고요지기를 눌러 음료와 구운란을 주문해 보세요',
+  menu:{label:'고요 카페 메뉴', head:'고요 카페', sub:'모두 무료예요', drinks:'음료', food:'음식', close:'닫기'},
+  items:{bananamilk:'바나나우유', coffeemilk:'커피우유', sikhye:'식혜', sujeonggwa:'수정과', gamsikcho:'감식초', pomegranate:'석류 주스', americano:'아아', orangejuice:'오렌지주스', hotchoco:'핫초코', egg:'구운란'},
+  held:'들고 있는 것', sip:'한 모금', bite:'한 입', drop:'그만 먹기',
+  going:name=>name+eulReul(name)+' 받으러 카운터로 가요',
+  got:name=>name+eulReul(name)+' 받았어요. 다른 장소에도 들고 갈 수 있어요',
+  tip:'사우나 안 어디든 들고 다닐 수 있어요'};
+function eulReul(w){const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'을':'를';}

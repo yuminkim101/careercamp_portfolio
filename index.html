@@ -17,6 +17,7 @@
   <div class="brand">김유민<small>Product Manager</small></div>
   <div class="tb-actions">
     <button class="pill" id="stampBtn">도장 0/5</button>
+    <button class="pill pill-pdf" id="pdfBtn" disabled>PDF 받기</button>
     <button class="pill primary" id="quickBtn">바로 보기</button>
   </div>
 </div>
@@ -24,6 +25,14 @@
 <div class="dock-label">장소 이동</div>
 <nav class="dock" id="dock"></nav>
 <div id="toast"></div>
+<nav class="drink-bar" id="drinkBar" hidden>
+  <button id="aUse" type="button" hidden></button><button id="aBite" type="button" hidden></button><button id="aDrop" type="button"></button>
+</nav>
+<div class="cafe-menu" id="cafeMenu" role="dialog" hidden>
+  <p class="cm-head"></p><p class="cm-sub"></p>
+  <div class="cm-list"></div>
+  <button class="cm-close" type="button"></button>
+</div>
 
 <section class="overlay" id="place" aria-hidden="true"></section>
 <section class="overlay" id="quick" aria-hidden="true"></section>
@@ -36,10 +45,9 @@
 </div></div>
 
 <div class="modal" id="doneModal"><div class="box">
-  <h3>토토노우 완료</h3>
-  <p>다섯 곳을 모두 둘러보셨어요.<br>끝까지 봐 주셔서 감사합니다.</p>
-  <p style="margin-bottom:10px"><a href="mailto:yumin.kim101@gmail.com" style="color:#8a5a3b;font-weight:800">yumin.kim101@gmail.com</a></p>
-  <div class="row2"><button class="ghost" disabled>포트폴리오 PDF 받기 (준비 중)</button><button class="go" data-close>닫기</button></div>
+  <h3 id="doneTitle">토토노우 완료</h3>
+  <p id="doneText"></p>
+  <div class="row2"><button class="ghost" id="doneClose" data-close></button><button class="go" id="doneGo"></button></div>
 </div></div>
 
 <div class="modal" id="infoModal"><div class="box info" id="infoBox"></div></div>

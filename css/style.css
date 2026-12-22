@@ -280,3 +280,43 @@ body.in-lobby .dock,body.in-lobby .dock-label{display:none}
 .wrap-pg>.stage{margin-bottom:28px}
 .box.wide{width:min(1200px,100%);padding:16px}
 .box.wide{width:min(1200px,100%,calc((100vh - 140px) * 16 / 9))}
+
+/* PDF 받기: 지금은 비활성(흐리게) */
+.pill-pdf:disabled{opacity:.45;cursor:default}
+.q-acts{display:flex;gap:8px;align-items:center}
+.q-head .q-pdf{background:#2f4a8a}
+.q-head .q-pdf:disabled{opacity:.35;cursor:default}
+a.q-pdf{border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;color:#fff;text-decoration:none}
+.dock button.dock-locked{opacity:.6}
+
+/* 고요 카페: 메뉴판과 들고 있는 것 줄 */
+.cafe-menu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;width:min(380px,calc(100% - 32px));max-height:calc(100% - 150px);overflow-y:auto;background:#f3f6fa;border-radius:16px;padding:18px 16px 14px;box-shadow:0 6px 24px rgba(0,0,0,.28);color:var(--ink)}
+.cafe-menu[hidden]{display:none}
+.cm-head{margin:0;font-size:17px;font-weight:600}
+.cm-sub{margin:2px 0 6px;font-size:13px;color:#8a7b6e}
+.cm-group{margin:12px 0 6px;font-size:12px;font-weight:600;color:#22325c;padding-top:10px;border-top:1px solid #e1e6ee}
+.cm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cm-grid button{min-height:42px;padding:6px 8px;border:1px solid #dde3ec;border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.cm-grid button:hover{border-color:#22325c}
+.cm-close{display:block;margin:14px 0 0 auto;border:0;border-radius:10px;padding:10px 16px;background:#e4e9f1;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.drink-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:6px}
+.drink-bar[hidden]{display:none}
+.drink-bar button{border:0;border-radius:10px;padding:9px 14px;background:rgba(38,26,18,.78);color:#fff3e4;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;backdrop-filter:blur(6px)}
+.drink-bar button[hidden]{display:none}
+.drink-bar button:hover{background:rgba(70,48,32,.9)}
+body:has(#drinkBar:not([hidden])) #toast{bottom:calc(136px + env(safe-area-inset-bottom))}
+body.in-lobby .drink-bar{bottom:calc(24px + env(safe-area-inset-bottom))}
+#toast{width:max-content}
+
+/* 휴대폰 장표 크게 보기 */
+.zoom-btn{display:none}
+@media (max-width:720px){
+  .zoom-btn{display:block;position:absolute;right:8px;bottom:8px;z-index:2;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;background:rgba(27,29,33,.72);color:#fff}
+}
+#zoomOv{position:fixed;inset:0;z-index:60;background:#111;display:none;flex-direction:column}
+#zoomOv.open{display:flex}
+.zoom-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#d9dde3;font-size:13px}
+.zoom-top button{border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#1b1d21;font-weight:600;font-size:13px}
+.zoom-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center}
+.zoom-box{position:relative;flex:0 0 auto;overflow:hidden;background:#fff}
+.zoom-box .stage-in{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
