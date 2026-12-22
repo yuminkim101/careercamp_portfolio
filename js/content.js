@@ -96,6 +96,8 @@ export const HOW=[
 /* 바로 보기 표지. 피그마 표지 장표 */
 export const COVER={left:'PRODUCT MANAGER', right:'PORTFOLIO', word:'FOCUS', line:'쉽게 지나치는 것까지 <em>깊이</em> 들여다보고,<br>발견한 <em>기회</em>를 <em>제품</em>으로 만듭니다.', name:'김유민입니다.', email:'yumin.kim101@gmail.com'};
 export const TOC={label:'목차', title:'주요 프로젝트와 성과'};
+/* 사우나 고요 외 프로젝트의 개요 아래 안내 장표 */
+export const DETAIL_NOTE={label:'상세', lines:['상세 내용은 지원용 포트폴리오에 담았습니다.','웹에서는 개요만 공개합니다.']};
 /* 강점 장표 제목 */
 export const HOW_HEAD={title:'강점', sub:'최근 협업과 학습 과정에서 받은 피드백'};
 

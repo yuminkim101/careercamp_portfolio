@@ -1,7 +1,7 @@
 /* 김유민 포트폴리오: 사우나 고요 로비에서 시작해 사우나 안 문으로 프로젝트에 들어간다.
    3D 장면(로비·사우나·캐릭터·겨울 창밖)은 사우나 고요 코드를 옮긴 것(three 0.128). */
 import * as THREE from 'three';
-import {PLACES,OPEN,byId,PROFILE,HOW,HOW_HEAD,COVER,TOC,CASE_SECTIONS} from './content.js';
+import {PLACES,OPEN,byId,PROFILE,HOW,HOW_HEAD,COVER,TOC,DETAIL_NOTE,CASE_SECTIONS} from './content.js';
 /* 피그마 장표를 그대로 옮긴 화면(js/pages.js). 없으면 예전 화면으로 */
 let PAGES={}; try{ PAGES=(await import('./pages.js')).PAGES||{}; }catch(e){}
 const stage=(html,cls='')=>html?`<div class="stage ${cls}"><div class="stage-in">${html}</div></div>`:'';
@@ -594,7 +594,7 @@ function placeHTML(p){
     return `<div class="p-head"><button class="back" data-act="back">← 돌아가기</button><span class="ttl">${p.name}</span></div>
   <div class="wrap wrap-pg">
     ${stage(ov)}
-    ${rest.length?viewer(rest,'장표'):''}
+    ${rest.length?viewer(rest,'장표'):stage(`<div class="pg pg-ov pg-ov_${p.id} pg-framed pg-note"><div class="ab hd" style="left:119px;top:75px;width:1680px"><p class="hd-l">${DETAIL_NOTE.label}</p><p class="hd-r">${p.name}</p></div><div class="note-body">${DETAIL_NOTE.lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`)}
     <div class="foot"><button data-act="back">← 돌아가기</button><button class="go" data-act="next">다음 장소 →</button></div>
   </div>`;
   }
