@@ -117,8 +117,8 @@ export const CASE_SECTIONS=[
 /* 도장을 다 모으면 가는 고요 카페 */
 export const CAFE={name:'고요 카페', locked:'장소 다섯 곳을 모두 둘러보면 갈 수 있어요', chalk:['천천히','쉬어 가세요'], door:'사우나', goyo:'고요지기',
   done:{title:'토토노우 완료', lines:['다섯 곳을 모두 둘러보셨어요.','고요 카페에서 음료와 구운란을 드릴게요!'], go:'고요 카페로 가기', close:'닫기'},
-  ready:'카운터의 고요지기를 눌러 음료와 구운란을 주문해 보세요',
-  menu:{label:'고요 카페 메뉴', head:'고요 카페', sub:'모두 무료예요', drinks:'음료', food:'음식', close:'닫기'},
+  ready:'무료 음료를 주문해 보세요', order:'주문하기', badge:'NEW',
+  menu:{label:'고요 카페 메뉴', head:'고요 카페', free:'모두 무료예요', carry:'받은 음료는 어디든 들고 다닐 수 있어요', drinks:'음료', food:'음식'},
   items:{bananamilk:'바나나우유', coffeemilk:'커피우유', sikhye:'식혜', sujeonggwa:'수정과', gamsikcho:'감식초', pomegranate:'석류 주스', americano:'아아', orangejuice:'오렌지주스', hotchoco:'핫초코', egg:'구운란'},
   held:'들고 있는 것', sip:'한 모금', bite:'한 입', drop:'그만 먹기',
   going:name=>name+eulReul(name)+' 받으러 카운터로 가요',

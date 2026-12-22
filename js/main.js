@@ -455,6 +455,7 @@ function setSpace(id){
   scene.background=new THREE.Color(B.bg);scene.fog=new THREE.FogExp2(B.fog,B.fogBase);
   document.getElementById('where').textContent=B.name;
   document.body.classList.toggle('in-lobby',id==='lobby');
+  if(P)refreshDrinkBar();
 }
 /* 고요 카페는 처음 갈 때 짓는다 */
 let C=null;
@@ -471,7 +472,7 @@ function switchSpace(to,then){
     if(to==='cafe'){try{await ensureCafe();}catch(e){console.error('cafe',e);fade.classList.remove('on');state.busy=false;return;}}
     setSpace(to);
     if(to==='sauna'){P.pos.set(1.5,0,-1);P.yaw=P.yawTarget=0;cam.yaw=Math.PI;saunaSay.visible=true;}
-    else if(to==='cafe'){P.pos.set(0,0,1.7);P.yaw=P.yawTarget=Math.PI;cam.yaw=0;}
+    else if(to==='cafe'){P.pos.set(0,0,1.7);P.yaw=P.yawTarget=Math.PI;cam.yaw=0;if(!cafeSeen){setCafeSeen(true);renderDock();}}
     else{P.pos.set(0,0,-2.6);P.yaw=P.yawTarget=0;cam.yaw=0;}
     cam.target.set(P.pos.x,1.3,P.pos.z);
     fade.classList.remove('on');state.busy=false;
@@ -705,7 +706,7 @@ document.getElementById('quickBtn').onclick=openQuick;
 /* ================= 도크·모달·토스트 ================= */
 function renderDock(){
   document.getElementById('dock').innerHTML=`<button data-id="lobby" style="--c:#27405e">로비</button>`+PLACES.map(p=>`<button data-id="${p.id}" class="${stamps.has(p.id)?'seen':''}" style="--c:${p.color}">${p.locked?'🔒 ':''}${p.name}</button>`).join('')
-    +`<button data-id="cafe" class="${stamps.size===OPEN.length?'':'dock-locked'}" style="--c:#8a5a3b">☕ ${CAFE.name}</button>`;
+    +`<button data-id="cafe" class="${stamps.size===OPEN.length?'':'dock-locked'}" style="--c:#8a5a3b">☕ ${CAFE.name}${cafeNew()?`<span class="dock-new">${CAFE.badge}</span>`:''}</button>`;
   document.querySelectorAll('#dock button').forEach(b=>b.onclick=()=>{if(state.mode!=='world'||state.busy)return;
     if(b.dataset.id==='lobby'){if(B.id!=='lobby')switchSpace('lobby');return;}
     if(b.dataset.id==='cafe'){if(stamps.size!==OPEN.length){toast(CAFE.locked);return;}if(B.id!=='cafe')goCafe();return;}goToDoor(b.dataset.id);});
@@ -713,29 +714,38 @@ function renderDock(){
 function openModal(id){document.getElementById(id).classList.add('open');}
 document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))m.classList.remove('open');});});
 document.getElementById('stampBtn').onclick=()=>openModal('stampModal');
-document.getElementById('stampReset').onclick=()=>{stamps.clear();doneShown=false;saveStamps();refreshStamps();};
-function goCafe(){switchSpace('cafe',()=>toast(CAFE.ready));}
+document.getElementById('stampReset').onclick=()=>{stamps.clear();doneShown=false;saveStamps();setCafeSeen(false);refreshStamps();};
+let cafeSeen=false;
+try{ cafeSeen=localStorage.getItem('pf-cafe-seen')==='1'; }catch(e){}
+function cafeNew(){return stamps.size===OPEN.length&&!cafeSeen;}
+function setCafeSeen(v){cafeSeen=v;try{ if(v)localStorage.setItem('pf-cafe-seen','1');else localStorage.removeItem('pf-cafe-seen'); }catch(e){}}
+function goCafe(){switchSpace('cafe',()=>{toast(CAFE.ready);pulseOrder();});}
 
 /* ================= 고요 카페 주문, 들기 (사우나 고요 cafe/order.js를 혼자 쓰는 화면에 맞게 옮김) ================= */
 const COUNTER_SPOT=V(0,0,-1.72);
-const cafeMenu=document.getElementById('cafeMenu'),drinkBar=document.getElementById('drinkBar');
+const cafeMenu=document.getElementById('cafeMenu'),drinkBar=document.getElementById('drinkBar'),aOrder=document.getElementById('aOrder');
+const cafeIcon=id=>`assets/cafe/${id}.png`;
 let cafeReceiving=false,cafeTipShown=false;
 const itemName=id=>CAFE.items[id]||id;
 { const M2=CAFE.menu;cafeMenu.setAttribute('aria-label',M2.label);drinkBar.setAttribute('aria-label',CAFE.held);
-  cafeMenu.querySelector('.cm-head').textContent=M2.head;cafeMenu.querySelector('.cm-sub').textContent=M2.sub;
+  cafeMenu.querySelector('.cm-head span').textContent=M2.head;cafeMenu.querySelector('.cm-free').textContent=M2.free;cafeMenu.querySelector('.cm-sub').textContent=M2.carry;
   const list=cafeMenu.querySelector('.cm-list');
   [[M2.drinks,true],[M2.food,false]].forEach(([title,drink])=>{
     const h=document.createElement('p');h.className='cm-group';h.textContent=title;list.append(h);
     const grid=document.createElement('div');grid.className='cm-grid';list.append(grid);
-    MENU.filter(m=>(m.kind==='drink')===drink).forEach(m=>{const b=document.createElement('button');b.type='button';b.textContent=itemName(m.id);b.onclick=()=>placeOrder(m.id);grid.append(b);});
+    MENU.filter(m=>(m.kind==='drink')===drink).forEach(m=>{const b=document.createElement('button');b.type='button';
+      const icon=document.createElement('img');icon.className='cm-icon';icon.src=cafeIcon(m.id);icon.alt='';icon.width=icon.height=32;icon.decoding='async';
+      const name=document.createElement('span');name.textContent=itemName(m.id);
+      b.append(icon,name);b.onclick=()=>placeOrder(m.id);grid.append(b);});
   });
-  const c=cafeMenu.querySelector('.cm-close');c.textContent=M2.close;c.onclick=closeCafeMenu;
-  document.getElementById('aUse').textContent=CAFE.sip;document.getElementById('aBite').textContent=CAFE.bite;document.getElementById('aDrop').textContent=CAFE.drop;
+  aOrder.textContent=CAFE.order;aOrder.onclick=()=>{if(cafeMenu.hidden)openCafeMenu();else closeCafeMenu();};
+  document.querySelector('#aUse span').textContent=CAFE.sip;document.querySelector('#aBite span').textContent=CAFE.bite;document.getElementById('aDrop').textContent=CAFE.drop;
   document.getElementById('aUse').onclick=()=>useItem(P,1);document.getElementById('aBite').onclick=()=>useItem(P,0);
   document.getElementById('aDrop').onclick=()=>{dropItem(P);refreshDrinkBar();};
-  addEventListener('keydown',e=>{if(e.key==='Escape')closeCafeMenu();}); }
-function openCafeMenu(){if(B.id!=='cafe')return;cafeMenu.hidden=false;}
-function closeCafeMenu(){cafeMenu.hidden=true;}
+  addEventListener('keydown',e=>{if(e.key==='Escape')closeCafeMenu();else if(e.key==='1'&&!e.repeat&&state.mode==='world'&&B.id==='cafe')aOrder.click();}); }
+function openCafeMenu(){if(B.id!=='cafe')return;cafeMenu.hidden=false;aOrder.setAttribute('aria-expanded','true');}
+function closeCafeMenu(){cafeMenu.hidden=true;aOrder.setAttribute('aria-expanded','false');}
+function pulseOrder(){aOrder.classList.remove('pulse');void aOrder.offsetWidth;aOrder.classList.add('pulse');}
 function placeOrder(id){
   const m=menuItem(id);closeCafeMenu();if(!m||B.id!=='cafe'||cafeReceiving||state.busy)return;
   toast(CAFE.going(itemName(id)));pendingDoor={order:id};walkTo(COUNTER_SPOT);
@@ -747,8 +757,10 @@ function receiveOrder(id){
     holdItem(P,id);refreshDrinkBar();toast(CAFE.got(itemName(id)));};
 }
 function leftCafe(){const g=SPACES.cafe&&SPACES.cafe.goyo;if(g)g.onGive=null;cafeReceiving=false;closeCafeMenu();}
-function refreshDrinkBar(){const d=heldIn(P,1),f=heldIn(P,0);
-  drinkBar.hidden=!(d||f);document.getElementById('aUse').hidden=!d;document.getElementById('aBite').hidden=!f;}
+function refreshDrinkBar(){const d=heldIn(P,1),f=heldIn(P,0),inCafe=B.id==='cafe';
+  drinkBar.hidden=!(d||f||inCafe);aOrder.hidden=!inCafe;document.getElementById('orderSep').hidden=!(inCafe&&(d||f));
+  document.getElementById('aUse').hidden=!d;document.getElementById('aBite').hidden=!f;document.getElementById('aDrop').hidden=!(d||f);
+  if(d)document.getElementById('useIcon').src=cafeIcon(d);if(f)document.getElementById('biteIcon').src=cafeIcon(f);}
 { const D=CAFE.done; document.getElementById('doneTitle').textContent=D.title; document.getElementById('doneText').innerHTML=D.lines.join('<br>');
   document.getElementById('doneClose').textContent=D.close; const g=document.getElementById('doneGo'); g.textContent=D.go;
   g.onclick=()=>{document.getElementById('doneModal').classList.remove('open');if(state.mode==='world')goCafe();}; }

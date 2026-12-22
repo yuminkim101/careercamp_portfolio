@@ -26,12 +26,12 @@
 <nav class="dock" id="dock"></nav>
 <div id="toast"></div>
 <nav class="drink-bar" id="drinkBar" hidden>
-  <button id="aUse" type="button" hidden></button><button id="aBite" type="button" hidden></button><button id="aDrop" type="button"></button>
+  <button id="aOrder" type="button" hidden aria-expanded="false" aria-controls="cafeMenu"></button><span class="sep" id="orderSep" aria-hidden="true" hidden></span>
+  <button id="aUse" type="button" hidden><img id="useIcon" alt="" width="22" height="22"><span></span></button><button id="aBite" type="button" hidden><img id="biteIcon" alt="" width="22" height="22"><span></span></button><button id="aDrop" type="button" hidden></button>
 </nav>
 <div class="cafe-menu" id="cafeMenu" role="dialog" hidden>
-  <p class="cm-head"></p><p class="cm-sub"></p>
+  <p class="cm-head"><span></span> <span class="cm-free"></span></p><p class="cm-sub"></p>
   <div class="cm-list"></div>
-  <button class="cm-close" type="button"></button>
 </div>
 
 <section class="overlay" id="place" aria-hidden="true"></section>
