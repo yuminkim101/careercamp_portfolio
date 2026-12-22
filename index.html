@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>김유민 포트폴리오</title>
+<meta name="description" content="김유민, Product Manager. 사우나 고요 로비에서 시작하는 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fade"></div>
+
+<div class="topbar">
+  <div class="brand">김유민<small>Product Manager</small></div>
+  <div class="tb-actions">
+    <button class="pill" id="stampBtn">도장 0/5</button>
+    <button class="pill primary" id="quickBtn">바로 보기</button>
+  </div>
+</div>
+<div class="where" id="where">로비</div>
+<div class="dock-label">장소 이동</div>
+<nav class="dock" id="dock"></nav>
+<div id="toast"></div>
+
+<section class="overlay" id="place" aria-hidden="true"></section>
+<section class="overlay" id="quick" aria-hidden="true"></section>
+
+<div class="modal" id="stampModal"><div class="box">
+  <h3>방문 도장</h3>
+  <p>모든 장소를 둘러보면 <b>토토노우 완료</b>!</p>
+  <div class="stamps" id="stampGrid"></div>
+  <div class="row2"><button class="ghost" id="stampReset">도장 지우기</button><button class="go" data-close>닫기</button></div>
+</div></div>
+
+<div class="modal" id="doneModal"><div class="box">
+  <h3>토토노우 완료</h3>
+  <p>다섯 곳을 모두 둘러보셨어요.<br>끝까지 봐 주셔서 감사합니다.</p>
+  <p style="margin-bottom:10px"><a href="mailto:yumin.kim101@gmail.com" style="color:#8a5a3b;font-weight:800">yumin.kim101@gmail.com</a></p>
+  <div class="row2"><button class="ghost" disabled>포트폴리오 PDF 받기 (준비 중)</button><button class="go" data-close>닫기</button></div>
+</div></div>
+
+<div class="modal" id="infoModal"><div class="box info" id="infoBox"></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
