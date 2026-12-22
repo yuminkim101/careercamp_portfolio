@@ -320,3 +320,6 @@ body.in-lobby .drink-bar{bottom:calc(24px + env(safe-area-inset-bottom))}
 .zoom-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center}
 .zoom-box{position:relative;flex:0 0 auto;overflow:hidden;background:#fff}
 .zoom-box .stage-in{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.q-slide{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#fff}
+.q-proj{display:flex;flex-direction:column;gap:20px}
+.q-proj{scroll-margin-top:64px}

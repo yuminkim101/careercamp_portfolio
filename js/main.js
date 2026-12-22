@@ -6,6 +6,9 @@ import {MENU,menuItem,heldIn,holdsAny,holdItem,dropItem,useItem} from './goyo/ca
 /* 피그마 장표를 그대로 옮긴 화면(js/pages.js). 없으면 예전 화면으로 */
 let PAGES={}; try{ PAGES=(await import('./pages.js')).PAGES||{}; }catch(e){}
 const stage=(html,cls='')=>html?`<div class="stage ${cls}"><div class="stage-in">${html}</div><button class="zoom-btn" type="button">${ZOOM.open}</button></div>`:'';
+const noteStage=p=>stage(`<div class="pg pg-ov pg-ov_${p.id} pg-framed pg-note"><div class="ab hd" style="left:119px;top:75px;width:1680px"><p class="hd-l">${DETAIL_NOTE.label}</p><p class="hd-r">${p.name}</p></div><div class="note-body">${DETAIL_NOTE.lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`);
+/* 프로젝트 하나의 장표 묶음: 개요 + (사우나 고요는 PDF 장표, 나머지는 안내 장표) */
+const placeStages=p=>{ const rest=(p.slides||[]).filter(x=>typeof x!=='string'&&x.img&&x.name!=='개요'); return stage(PAGES['ov_'+p.id])+(rest.length?rest.map(x=>`<img class="q-slide" src="${x.img}" alt="${x.name}" loading="lazy">`).join(''):noteStage(p)); };
 /* 휴대폰: 장표를 화면 높이에 맞춰 크게 띄우고 옆으로 밀어 보기 */
 function openZoom(st){
   let ov=document.getElementById('zoomOv');
@@ -633,7 +636,7 @@ function placeHTML(p){
     return `<div class="p-head"><button class="back" data-act="back">← 돌아가기</button><span class="ttl">${p.name}</span></div>
   <div class="wrap wrap-pg">
     ${stage(ov)}
-    ${rest.length?viewer(rest,'장표'):stage(`<div class="pg pg-ov pg-ov_${p.id} pg-framed pg-note"><div class="ab hd" style="left:119px;top:75px;width:1680px"><p class="hd-l">${DETAIL_NOTE.label}</p><p class="hd-r">${p.name}</p></div><div class="note-body">${DETAIL_NOTE.lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`)}
+    ${rest.length?viewer(rest,'장표'):noteStage(p)}
     <div class="foot"><button data-act="back">← 돌아가기</button><button class="go" data-act="next">다음 장소 →</button></div>
   </div>`;
   }
@@ -672,7 +675,7 @@ addEventListener('keydown',e=>{
 
 function quickHTML(){
   if(PAGES.cover&&PAGES.toc) return `<div class="q-head"><b>김유민 바로 보기</b><div class="q-acts">${pdfBtnHTML('q-pdf',PDF.label)}<button id="qClose">닫기 ✕</button></div></div>
-  <div class="q-pages">${stage(PAGES.cover)}${stage(PAGES.toc,'stage-toc')}</div>`;
+  <div class="q-pages">${stage(PAGES.cover)}${stage(PAGES.profile)}${stage(PAGES.strengths)}${stage(PAGES.toc,'stage-toc')}${OPEN.map(p=>`<div class="q-proj" id="q-${p.id}">${placeStages(p)}</div>`).join('')}</div>`;
   const blur=[16,11,5,0,0];
   return `<div class="q-head"><b>김유민 바로 보기</b><button id="qClose">닫기 ✕</button></div>
   <section class="pc pc-cover">
@@ -694,7 +697,7 @@ function quickHTML(){
 function openQuick(){
   quickEl.innerHTML=quickHTML(); quickEl.scrollTop=0; quickEl.classList.add('open'); quickEl.setAttribute('aria-hidden','false'); fitStages(quickEl);
   quickEl.querySelector('#qClose').onclick=closeQuick;
-  quickEl.querySelectorAll('.row, .pg-card[data-id]').forEach(r=>r.onclick=()=>{ const p=byId[r.dataset.id]; if(p.locked){ toast('4차 최종 프로젝트에서 열려요 🔒'); return; } closeQuick(); enterPlace(p.id,false); });
+  quickEl.querySelectorAll('.row, .pg-card[data-id]').forEach(r=>r.onclick=()=>{ const p=byId[r.dataset.id]; if(p.locked){ toast('4차 최종 프로젝트에서 열려요 🔒'); return; } const t=quickEl.querySelector('#q-'+p.id); if(t){ t.scrollIntoView({behavior:'smooth',block:'start'}); return; } closeQuick(); enterPlace(p.id,false); });
 }
 function closeQuick(){ quickEl.classList.remove('open'); quickEl.setAttribute('aria-hidden','true'); }
 document.getElementById('quickBtn').onclick=openQuick;
