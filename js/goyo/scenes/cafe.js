@@ -30,10 +30,6 @@ export function buildCafe(K){
     c.fillStyle="#7fa04a";c.beginPath();c.ellipse(x+s*.55,y-s*.8,s*.42,s*.2,-.6,0,7);c.fill();}
   const cafeSign=()=>canvasTex(512,150,(c,w,h)=>{c.fillStyle=PAL.piping;c.fillRect(0,0,w,h);c.fillStyle="#f6eedb";c.fillRect(9,9,w-18,h-18);
     c.fillStyle=PAL.ink;c.textAlign="center";c.textBaseline="middle";fitText(c,text.name,w/2,h/2+3,700,68,w-170);lemonIcon(c,62,h/2,26);lemonIcon(c,w-62,h/2,26);});
-  const chalkTex=()=>canvasTex(256,320,(c,w,h)=>{c.fillStyle="#8a5a3b";c.fillRect(0,0,w,h);c.fillStyle="#34413a";c.fillRect(12,12,w-24,h-24);
-    c.strokeStyle="#f3ead3";c.lineWidth=5;c.beginPath();c.moveTo(92,70);c.lineTo(100,150);c.lineTo(156,150);c.lineTo(164,70);c.stroke();c.beginPath();c.moveTo(164,90);c.arc(170,108,18,-Math.PI/2,Math.PI/2);c.stroke();
-    c.strokeStyle="rgba(243,234,211,.7)";c.lineWidth=3;[110,128,146].forEach(x=>{c.beginPath();c.moveTo(x,58);c.quadraticCurveTo(x+8,44,x,30);c.stroke();});
-    lemonIcon(c,70,140,16);c.fillStyle="#f3ead3";c.textAlign="center";c.textBaseline="middle";fitText(c,text.chalk[0],w/2,212,600,30,w-40);fitText(c,text.chalk[1],w/2,252,600,30,w-40);});
   const dirtTex=canvasTex(256,256,(c,w,h)=>{c.fillStyle="#a88a62";c.fillRect(0,0,w,h);
     for(let i=0;i<2600;i++){c.fillStyle=`hsla(${rnd(25,38)},${rnd(20,35)}%,${rnd(42,70)}%,.45)`;c.fillRect(rnd(0,w),rnd(0,h),rnd(1,3),rnd(1,3));}
     for(let i=0;i<40;i++){c.fillStyle=`hsl(30,${rnd(6,14)}%,${rnd(55,72)}%)`;c.beginPath();c.ellipse(rnd(0,w),rnd(0,h),rnd(2,5),rnd(1.5,3.5),rnd(0,3),0,7);c.fill();}},true);
@@ -221,10 +217,14 @@ export function buildCafe(K){
   const dp=new THREE.Mesh(new THREE.PlaneGeometry(14,9),new THREE.MeshBasicMaterial({map:dappleTex,transparent:true,opacity:.24,blending:THREE.AdditiveBlending,depthWrite:false}));
   dp.material.toneMapped=false;dp.rotation.x=-Math.PI/2;dp.position.set(0,.008,-.5);add(dp);
   stall();
-  const ag=new THREE.Group(),chm=std({map:chalkTex(),roughness:.9});
-  [0,Math.PI].forEach(ry=>{const side=new THREE.Group();side.rotation.y=ry;const p=mesh(new THREE.PlaneGeometry(.5,.66),chm,0,.32,.1);p.rotation.x=-.3;side.add(p);ag.add(side);});
+  const endTex=new THREE.TextureLoader().load(text.endImg);endTex.encoding=THREE.sRGBEncoding;
+  const ag=new THREE.Group(),chm=std({map:endTex,roughness:.9}),frm=std({color:0x8a5a3b,roughness:.8});
+  [0,Math.PI].forEach(ry=>{const side=new THREE.Group();side.rotation.y=ry;
+    const f=mesh(new THREE.BoxGeometry(1.36,.8,.03),frm,0,.62,.2);f.rotation.x=-.28;side.add(f);
+    const p=mesh(new THREE.PlaneGeometry(1.28,.72),chm,0,.62,.2);p.rotation.x=-.28;p.translateZ(.017);side.add(p);
+    p.userData.kind="poster";f.userData.kind="poster";B.click.push(p,f);ag.add(side);});
   place(ag,-1.3,-1.82,.25);
-  B.obst.push({x0:-1.58,x1:-1.02,z0:-2.06,z1:-1.58});
+  B.obst.push({x0:-2.0,x1:-.6,z0:-2.2,z1:-1.45});
   const cx=1.3,cz=.9;
   box(.56,.42,.46,std({map:texFor(benchTex,1,1),color:0xc9a27a,roughness:.85}),cx-.02,.21,cz-.03);
   box(.6,.05,.5,CM.wood,cx-.02,.405,cz-.03);B.obst.push({x0:cx-.32,x1:cx+.28,z0:cz-.28,z1:cz+.22});
