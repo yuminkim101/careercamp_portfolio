@@ -278,6 +278,10 @@ body.in-lobby .dock,body.in-lobby .dock-label,body.in-lobby #quickBtn{display:no
 .stage-toc .pg-card{cursor:pointer}
 .wrap-pg{max-width:1440px;padding-top:20px}
 .wrap-pg>.stage{margin-bottom:28px}
+.wrap-pg .s-head{margin:0 auto 12px;max-width:calc((100svh - 160px)*16/9)}
+.wrap-pg .viewer,.wrap-pg .thumbs{max-width:calc((100svh - 160px)*16/9);margin-left:auto;margin-right:auto}
+.slide-pg{display:block}.slide-pg>.stage{border-radius:0}
+.wrap-pg .count{right:auto;left:12px}
 .box.wide{width:min(1200px,100%);padding:16px}
 .box.wide{width:min(1200px,100%,calc((100vh - 140px) * 16 / 9))}
 

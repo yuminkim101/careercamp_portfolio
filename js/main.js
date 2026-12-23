@@ -636,7 +636,7 @@ function placeHTML(p){
   const cards=(arr,cls='')=>`<div class="s-cards ${cls}">${arr.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b>${x[2]?`<span>${x[2]}</span>`:''}</div>`).join('')}</div>`;
   const viewer=(list,label)=>{const slides=list.map(x=>typeof x==='string'?{name:x}:x);
     return `<div class="s-head"><span class="s-label">${label}</span><span class="s-note">PDF 포트폴리오와 같은 내용, ${slides.length}장</span></div>
-    <div class="viewer" data-i="0"><div class="track">${slides.map((x,i)=>x.img?`<div class="slide"><img src="${x.img}" alt="${x.name}" loading="lazy"></div>`:`<div class="slide ph"><span class="n">${String(i+1).padStart(2,'0')}</span><b>${x.name}</b><em>피그마 장표 이미지가 들어갈 자리</em></div>`).join('')}</div>
+    <div class="viewer" data-i="0"><div class="track">${slides.map((x,i)=>x.html?`<div class="slide slide-pg">${x.html}</div>`:x.img?`<div class="slide"><img src="${x.img}" alt="${x.name}" loading="lazy"></div>`:`<div class="slide ph"><span class="n">${String(i+1).padStart(2,'0')}</span><b>${x.name}</b><em>피그마 장표 이미지가 들어갈 자리</em></div>`).join('')}</div>
     <button class="nav prev" aria-label="이전">‹</button><button class="nav next" aria-label="다음">›</button><div class="count">1 / ${slides.length}</div></div>
     <ol class="thumbs">${slides.map((x,i)=>`<li data-i="${i}" class="${i===0?'on':''}">${String(i+1).padStart(2,'0')} ${x.name}</li>`).join('')}</ol>`;};
   let detail='';
@@ -665,8 +665,7 @@ function placeHTML(p){
     const rest=(p.slides||[]).filter(x=>typeof x!=='string'&&x.img&&x.name!=='개요');
     return `<div class="p-head"><button class="back" data-act="back">← 돌아가기</button><span class="ttl">${p.name}</span></div>
   <div class="wrap wrap-pg">
-    ${stage(ov)}
-    ${rest.length?viewer(rest,'장표'):noteStage(p)}
+    ${viewer([{name:'개요',html:stage(ov)},...(rest.length?rest:[{name:DETAIL_NOTE.label,html:noteStage(p)}])],'장표')}
     <div class="foot"><button data-act="back">← 돌아가기</button><button class="go" data-act="next">다음 장소 →</button></div>
   </div>`;
   }
@@ -689,7 +688,7 @@ function bindPlace(p){
   placeEl.querySelectorAll('.toc a').forEach(a=>a.onclick=e=>{ e.preventDefault(); placeEl.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'}); });
   const v=placeEl.querySelector('.viewer'); if(!v) return;
   const track=v.querySelector('.track'), n=track.children.length, count=v.querySelector('.count'), th=[...placeEl.querySelectorAll('.thumbs li')];
-  const go=i=>{ i=(i+n)%n; v.dataset.i=i; track.style.transform=`translateX(${-i*100}%)`; count.textContent=`${i+1} / ${n}`; th.forEach((t,k)=>t.classList.toggle('on',k===i)); th[i].scrollIntoView({block:'nearest',inline:'nearest'}); };
+  const go=i=>{ i=(i+n)%n; v.dataset.i=i; track.style.transform=`translateX(${-i*100}%)`; count.textContent=`${i+1} / ${n}`; th.forEach((t,k)=>t.classList.toggle('on',k===i)); const ul=th[i].parentNode,r=th[i].getBoundingClientRect(),ur=ul.getBoundingClientRect(); ul.scrollBy({left:r.left-ur.left-(ur.width-r.width)/2,behavior:'smooth'}); };
   v.querySelector('.prev').onclick=()=>go(+v.dataset.i-1); v.querySelector('.next').onclick=()=>go(+v.dataset.i+1);
   th.forEach(t=>t.onclick=()=>go(+t.dataset.i));
   let sx=null; v.addEventListener('pointerdown',e=>sx=e.clientX); v.addEventListener('pointerup',e=>{ if(sx==null) return; const dx=e.clientX-sx; if(Math.abs(dx)>40) go(+v.dataset.i+(dx<0?1:-1)); sx=null; });
