@@ -707,7 +707,7 @@ function quickHTML(intro){
   if(PAGES.cover&&PAGES.toc&&intro) return `<div class="q-head"><b>김유민 바로 보기</b><div class="q-acts">${pdfBtnHTML('q-pdf',PDF.label)}<button id="qClose">닫기 ✕</button></div></div>
   <div class="q-pages">${stage(PAGES.cover)}${stage(PAGES.toc,'stage-toc')}</div>`;
   if(PAGES.cover&&PAGES.toc) return `<div class="q-head"><b>김유민 바로 보기</b><div class="q-acts">${pdfBtnHTML('q-pdf',PDF.label)}<button id="qClose">닫기 ✕</button></div></div>
-  <div class="q-pages">${stage(PAGES.cover)}${stage(PAGES.profile)}${stage(PAGES.strengths)}${stage(PAGES.toc,'stage-toc')}${OPEN.map(p=>`<div class="q-proj" id="q-${p.id}">${placeStages(p)}</div>`).join('')}</div>`;
+  <div class="q-pages">${stage(PAGES.cover)}${stage(PAGES.profile)}${stage(PAGES.strengths)}${stage(PAGES.toc,'stage-toc')}${OPEN.map(p=>`<div class="q-proj" id="q-${p.id}">${placeStages(p)}</div>`).join('')}${stage(`<img src="${CAFE.endImg}" alt="" style="display:block;width:1920px;height:1080px">`)}</div>`;
   const blur=[16,11,5,0,0];
   return `<div class="q-head"><b>김유민 바로 보기</b><button id="qClose">닫기 ✕</button></div>
   <section class="pc pc-cover">
