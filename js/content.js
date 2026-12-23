@@ -115,6 +115,9 @@ export const CASE_SECTIONS=[
   ['링크','GitHub, 배포 주소, 시연 영상']];
 
 /* 도장을 다 모으면 가는 고요 카페 */
+/* 로비 고요지기 말풍선 */
+export const LOBBY_SAY='어서 오세요, 고요지기 김유민이에요.\n저를 누르면 표지와 목차를 볼 수 있어요.\n배너에는 프로필과 강점이 있어요.';
+
 export const CAFE={name:'고요 카페', locked:'장소 다섯 곳을 모두 둘러보면 갈 수 있어요', chalk:['천천히','쉬어 가세요'], door:'사우나', goyo:'고요지기',
   done:{title:'토토노우 완료', lines:['다섯 곳을 모두 둘러보셨어요.','고요 카페에서 음료와 구운란을 드릴게요!'], go:'고요 카페로 가기', close:'닫기'},
   ready:'무료 음료를 주문해 보세요', order:'주문하기', badge:'NEW',
