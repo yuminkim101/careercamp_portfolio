@@ -432,14 +432,15 @@ function animateAgent(a,dt){
 
 function sayBubble(text){
   const lines=text.split("\n");
-  const t=canvasTex(640,180,(c,w,h)=>{let px=34;c.font=`500 ${px}px ${FONT}`;
+  const CH=180+(lines.length>2?(lines.length-2)*46+28:0);
+  const t=canvasTex(640,CH,(c,w,h)=>{let px=34;c.font=`500 ${px}px ${FONT}`;
     while(px>20&&Math.max(...lines.map(l=>c.measureText(l).width))>w-72){px-=2;c.font=`500 ${px}px ${FONT}`;}
     const tw=Math.min(w-12,Math.max(...lines.map(l=>c.measureText(l).width))+56),x0=(w-tw)/2,y0=6,bh=h-36,r=26;
     c.fillStyle="rgba(255,246,232,.94)";c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x0+tw,y0,x0+tw,y0+bh,r);c.arcTo(x0+tw,y0+bh,x0,y0+bh,r);
     c.lineTo(x0+76,y0+bh);c.lineTo(x0+44,h-6);c.lineTo(x0+46,y0+bh);c.arcTo(x0,y0+bh,x0,y0,r);c.arcTo(x0,y0,x0+tw,y0,r);c.closePath();c.fill();
     c.strokeStyle="rgba(120,70,30,.35)";c.lineWidth=2;c.stroke();
     c.fillStyle="#3a2416";c.textAlign="center";c.textBaseline="middle";lines.forEach((l,i)=>c.fillText(l,w/2,y0+bh/2+(i-(lines.length-1)/2)*px*1.3));});
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true}));s.material.toneMapped=false;s.renderOrder=11;s.scale.set(2,.5625,1);return s;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true}));s.material.toneMapped=false;s.renderOrder=11;const sh=2*CH/640;s.scale.set(2,sh,1);s.center.set(.5,.28125/sh);return s;
 }
 /* newAgent를 공간 그룹에 넣을 수 있게 */
 function newAgentIn(hat,tag,goyo,parent){const a=newAgent(hat,tag,goyo);if(parent){scene.remove(a.av.root);parent.add(a.av.root);}return a;}
