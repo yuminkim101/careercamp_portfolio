@@ -128,7 +128,7 @@ button{font-family:inherit}
 
 #fade{position:fixed;inset:0;background:#1d120b;opacity:0;pointer-events:none;transition:opacity .28s;z-index:15}
 #fade.on{opacity:1}
-body.in-lobby .dock,body.in-lobby .dock-label{display:none}
+body.in-lobby .dock,body.in-lobby .dock-label,body.in-lobby #quickBtn{display:none}
 .where{position:fixed;top:56px;left:16px;z-index:5;color:#fbeedd;font-size:13px;font-weight:700;background:rgba(30,20,14,.55);padding:6px 10px;border-radius:10px;pointer-events:none}
 .info{text-align:left;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto}
 .info .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;color:#27405e}

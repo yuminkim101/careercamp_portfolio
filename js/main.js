@@ -209,7 +209,7 @@ function buildLobby(){
     const mat=std({map:canvasTex(512,1536,b.draw),roughness:.9,side:THREE.DoubleSide});
     box(1.5,.05,.05,brass,b.x,4.12,ZB+.75);add(mesh(new THREE.PlaneGeometry(1.36,4.08*.86),mat,b.x,4.1-4.08*.43,ZB+.75),"banner",{slot:b.slot});box(1.4,.05,.05,brass,b.x,4.1-4.08*.86,ZB+.75);
     B.obst.push({x0:b.x-.7,x1:b.x+.7,z0:ZB+.65,z1:ZB+.85});});
-  /* 안내 데스크 (누르면 바로 보기) */
+  /* 안내 데스크 */
   const DX=-4.3,DZ=-1.6,DR=.5,dk=new THREE.Group();dk.position.set(DX,0,DZ);dk.rotation.y=DR;
   [mesh(new THREE.BoxGeometry(2.8,.86,.8),walnutDark,0,.43,0),mesh(new THREE.BoxGeometry(3.0,.07,.95),marble,0,.895,0),mesh(new THREE.BoxGeometry(2.8,.04,.02),brass,0,.7,.41),mesh(new THREE.BoxGeometry(2.8,.04,.02),brass,0,.2,.41),
     mesh(new THREE.CylinderGeometry(.03,.09,.3,12),brass,1.05,1.08,.05),mesh(new THREE.SphereGeometry(.13,16,12),glow,1.05,1.31,.05)].forEach(m=>dk.add(m));
@@ -549,7 +549,7 @@ canvas.addEventListener('pointermove',e=>{
   if(state.mode!=='world')return;
   if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.moved=true;
     if(down.moved){cam.yaw=down.yaw-dx*.006;cam.pitch=clamp(down.pitch+dy*.004,.12,1.05);}}
-  else if(!isTouch){const h=pick(e.clientX,e.clientY);const k=h&&h.object.userData.kind;setHover(h&&k==='door'&&h.object.userData.place?h.object.userData.place:null);canvas.style.cursor=k&&k!=='floor'?'pointer':'default';}
+  else if(!isTouch){const h=pick(e.clientX,e.clientY);const k=h&&h.object.userData.kind;setHover(h&&k==='door'&&h.object.userData.place?h.object.userData.place:null);canvas.style.cursor=k&&k!=='floor'&&k!=='desk'?'pointer':'default';}
 });
 canvas.addEventListener('pointerup',e=>{
   if(down&&!down.moved&&state.mode==='world'&&!state.busy){const h=pick(e.clientX,e.clientY);
@@ -559,7 +559,7 @@ canvas.addEventListener('pointerup',e=>{
       else if(u.kind==='door'&&u.place)goToDoor(u.place);
       else if(u.kind==='door'&&u.to){ if(B.id==='lobby')switchSpace('sauna'); else afterStand(()=>{walkTo(B.lobbyDoor.front);pendingDoor={to:u.to};}); }
       else if(u.kind==='banner'){if(P.seat)standUp();openInfo(u.slot);}
-      else if(u.kind==='desk'){if(P.seat)standUp();openQuick();}
+      else if(u.kind==='desk'){}
       else if(u.kind==='cat'&&C)C.petCat(B.cat);
       else if(u.kind==='bench'){const s=nearestFreeSeat(h.point);if(s&&s!==P.seat)goToSeat(s);}
       else {const t=h.point.clone();afterStand(()=>{walkTo(t);pendingDoor=null;});} }}
