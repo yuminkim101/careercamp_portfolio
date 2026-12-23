@@ -5,6 +5,7 @@ import {PLACES,OPEN,byId,PROFILE,HOW,HOW_HEAD,COVER,TOC,DETAIL_NOTE,PDF,ZOOM,CAS
 import {MENU,menuItem,heldIn,holdsAny,holdItem,dropItem,useItem} from './goyo/cafe-hold.js';
 /* 피그마 장표를 그대로 옮긴 화면(js/pages.js). 없으면 예전 화면으로 */
 let PAGES={}; try{ PAGES=(await import('./pages.js')).PAGES||{}; }catch(e){}
+try{ const {DETAIL}=await import('./detail.js'); PLACES.forEach(p=>{ if(DETAIL&&DETAIL[p.id]&&p.slides) p.slides=[p.slides[0],...DETAIL[p.id]]; }); }catch(e){}
 const stage=(html,cls='')=>html?`<div class="stage ${cls}"><div class="stage-in">${html}</div><button class="zoom-btn" type="button">${ZOOM.open}</button></div>`:'';
 const noteStage=p=>stage(`<div class="pg pg-ov pg-ov_${p.id} pg-framed pg-note"><div class="ab hd" style="left:119px;top:75px;width:1680px"><p class="hd-l">${DETAIL_NOTE.label}</p><p class="hd-r">${p.name}</p></div><div class="note-body">${DETAIL_NOTE.lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`);
 /* 프로젝트 하나의 장표 묶음: 개요 + (사우나 고요는 PDF 장표, 나머지는 안내 장표) */
