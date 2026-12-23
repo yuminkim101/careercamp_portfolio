@@ -134,7 +134,7 @@ const srgb=h=>new THREE.Color(h).convertSRGBToLinear();
 
 /* ================= 공간 틀 ================= */
 let B=null; const SPACES={};
-function beginSpace(id,o){B=Object.assign({id,group:new THREE.Group(),click:[],obst:[]},o);SPACES[id]=B;scene.add(B.group);return B;}
+function beginSpace(id,o){B=Object.assign({id,group:new THREE.Group(),click:[],obst:[],seats:[]},o);SPACES[id]=B;scene.add(B.group);return B;}
 function add(m,kind,data){B.group.add(m);if(kind){m.userData.kind=kind;if(data)Object.assign(m.userData,data);B.click.push(m);}return m;}
 function plane(w,h,mat,pos,ry,kind,data){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.copy(pos);m.rotation.y=ry||0;return add(m,kind,data);}
 function box(w,h,d,mat,x,y,z,kind,data){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return add(m,kind,data);}
@@ -236,8 +236,9 @@ function buildLobby(){
   for(let i=0;i<6;i++)for(let j=0;j<5;j++){cab.add(mesh(new THREE.BoxGeometry(.42,.4,.04),walnut,-1.2+i*.48,.42+j*.44,.17));const k=mesh(new THREE.CylinderGeometry(.03,.03,.02,10),brass,-1.2+i*.48,.42+j*.44,.2);k.rotation.x=Math.PI/2;cab.add(k);}
   bake(cab);B.obst.push({x0:-7,x1:-4.75,z0:-4.6,z1:-2.6});
   /* 쉼 자리 */
-  box(2.6,.1,.7,walnut,4.6,.42,-2.2);[-1,1].forEach(s=>box(.1,.42,.6,walnutDark,4.6+s*1.1,.21,-2.2));box(2.4,.1,.6,runner,4.6,.52,-2.2);
+  box(2.6,.1,.7,walnut,4.6,.42,-2.2,"bench");[-1,1].forEach(s=>box(.1,.42,.6,walnutDark,4.6+s*1.1,.21,-2.2));box(2.4,.1,.6,runner,4.6,.52,-2.2,"bench");
   B.obst.push({x0:3.25,x1:5.95,z0:-2.6,z1:-1.85});
+  [3.8,4.6,5.4].forEach(x=>B.seats.push({x,z:-2.15,top:.53,yaw:0,front:V(x,0,-1.5),occ:null}));
   add(mesh(new THREE.CylinderGeometry(.4,.4,.05,24),stone,5.2,.55,-.6));add(mesh(new THREE.CylinderGeometry(.05,.2,.55,12),brass,5.2,.275,-.6));
   B.obst.push({x0:4.75,x1:5.65,z0:-1.05,z1:-.15});
   box(.7,.9,.7,marble,6.1,.45,-3.9);box(.74,.03,.74,brass,6.1,.915,-3.9);
@@ -267,8 +268,8 @@ let saunaGoyo, saunaSay, saunaViews=[], W=null;
 function tier(x0,x1,z0,z1,top,axis,dir,from){
   const n=4,t=.045,gap=.028;
   const d=x1-x0,sw=(d-gap*(n-1))/n,cz=(z0+z1)/2,fx=dir>0?x1:x0;
-  for(let i=0;i<n;i++)box(sw,t,z1-z0,M.bench,x0+sw/2+i*(sw+gap),top-t/2,cz,"floor");
-  box(.04,top-t,z1-z0,M.skirt,fx-dir*.02,(top-t)/2,cz,"floor");box(.03,.02,z1-z0,M.led,fx+dir*.012,top-.075,cz);
+  for(let i=0;i<n;i++)box(sw,t,z1-z0,M.bench,x0+sw/2+i*(sw+gap),top-t/2,cz,"bench");
+  box(.04,top-t,z1-z0,M.skirt,fx-dir*.02,(top-t)/2,cz,"bench");box(.03,.02,z1-z0,M.led,fx+dir*.012,top-.075,cz);
   const gh=top-t-.06-from;plane(z1-z0,gh,glowMat(glowTop,.55),V(fx+dir*.006,from+gh/2,cz),dir>0?Math.PI/2:-Math.PI/2);
 }
 const wallMat=(w,h)=>std({map:texFor(wallTex,w/3,h/1.6),roughness:.8});
@@ -288,7 +289,9 @@ function buildSauna(){
   const v2=new THREE.MeshBasicMaterial({map:viewTex2});v2.toneMapped=false;const pv2=plane(9.9,3.6,v2,V(1.5,2.275,-5.42),0);
   saunaViews=[pv1,pv2];
   tier(-6,-5.3,-3.4,4.3,1.0,"z",1,.5);tier(-5.3,-4.6,-3.4,4.3,.5,"z",1,0);
-  box(.7,1.0,.04,M.skirt,-5.65,.5,-3.4,"floor");box(.7,.5,.04,M.skirt,-4.95,.25,-3.4,"floor");
+  box(.7,1.0,.04,M.skirt,-5.65,.5,-3.4,"bench");box(.7,.5,.04,M.skirt,-4.95,.25,-3.4,"bench");
+  [-2.8,-1.6,-.4,.8,2.0,3.2].forEach(z=>B.seats.push({x:-5.65,z,top:1.045,yaw:Math.PI/2,front:V(-4.22,0,z),occ:null}));
+  [-2.2,-1.0,.2,1.4,2.6].forEach(z=>B.seats.push({x:-4.95,z,top:.545,yaw:Math.PI/2,front:V(-4.22,0,z),occ:null}));
   box(.05,.1,8.4,M.bench,-5.95,1.38,.8);box(.05,.1,8.4,M.bench,-5.95,1.66,.8);plane(8.4,.9,glowMat(glowMid,.5),V(-5.985,1.45,.8),Math.PI/2);
   box(.8,.7,.8,M.metal,HEATER.x,.45,HEATER.z);
   const guard=std({map:texFor(benchTex,.3,1),roughness:.8});
@@ -400,16 +403,18 @@ function makeHat(kind){
 function newAgent(hat,tag,goyo,parent){
   const av=makeAvatar();av.hatAnchor.add(makeHat(hat));if(goyo)dressGoyo(av);(parent||scene).add(av.root);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:nameTagTexture(tag,goyo),depthTest:false,transparent:true}));sp.material.toneMapped=false;sp.scale.set(1.6*.62,.225*.62,1);sp.position.y=1.78;sp.renderOrder=5;av.root.add(sp);
-  return {av,pos:V(0,0,0),yaw:0,yawTarget:0,moving:false,amp:0,walkPhase:0,breathe:rnd(0,3),giveT:-1,gave:false,onGive:null,useT:-1,useAct:null};
+  return {av,pos:V(0,0,0),yaw:0,yawTarget:0,moving:false,amp:0,walkPhase:0,sitBlend:0,sitTarget:0,breathe:rnd(0,3),giveT:-1,gave:false,onGive:null,useT:-1,useAct:null};
 }
 function animateAgent(a,dt){
   const av=a.av;a.breathe+=dt;
   a.amp+=((a.moving?1:0)-a.amp)*Math.min(1,dt*10);if(a.moving)a.walkPhase+=dt*9.5;
-  const s=Math.sin(a.walkPhase)*a.amp;
-  av.legs[0].rotation.x=s*.65;av.legs[1].rotation.x=-s*.65;
-  av.arms[0].rotation.x=-s*.5;av.arms[1].rotation.x=s*.5;av.arms[0].rotation.z=.18;av.arms[1].rotation.z=-.18;
+  a.sitBlend+=(a.sitTarget-a.sitBlend)*Math.min(1,dt*9);
+  const s=Math.sin(a.walkPhase)*a.amp,k=a.sitBlend;
+  av.legs[0].rotation.x=lerp(s*.65,-Math.PI/2,k);av.legs[1].rotation.x=lerp(-s*.65,-Math.PI/2,k);
+  av.legs[0].rotation.z=lerp(0,.08,k);av.legs[1].rotation.z=lerp(0,-.08,k);
+  av.arms[0].rotation.x=lerp(-s*.5,-.55,k);av.arms[1].rotation.x=lerp(s*.5,-.55,k);av.arms[0].rotation.z=.18;av.arms[1].rotation.z=-.18;
   av.hips.position.y=.4+Math.abs(Math.cos(a.walkPhase))*.03*a.amp;
-  av.upper.rotation.x=Math.sin(a.breathe*1.3)*.018;av.upper.position.y=Math.sin(a.breathe*1.3)*.004;av.head.rotation.x=0;
+  av.upper.rotation.x=Math.sin(a.breathe*1.3)*.018+k*.05;av.upper.position.y=Math.sin(a.breathe*1.3)*.004;av.head.rotation.x=0;
   if(a.giveT>=0){a.giveT+=dt;const t=a.giveT,g=t<.45?t/.45:t<1.25?1:Math.max(0,1-(t-1.25)/.45),s=g*g*(3-2*g);
     av.arms[1].rotation.x=lerp(av.arms[1].rotation.x,-1.25,s);av.arms[1].rotation.z=lerp(av.arms[1].rotation.z,.05,s);av.upper.rotation.x+=.1*s;
     if(!a.gave&&t>.8){a.gave=true;a.onGive&&a.onGive();}if(t>=1.7)a.giveT=-1;}
@@ -421,6 +426,7 @@ function animateAgent(a,dt){
     if(t>=1.3)a.useT=-1;}
   a.yaw=angLerp(a.yaw,a.yawTarget,Math.min(1,dt*10));av.root.rotation.y=a.yaw;
   av.root.position.copy(a.pos);
+  av.shadow.position.y=.012-a.pos.y;av.shadow.visible=a.pos.y<.05&&a.pos.y>-.05;
   if(a.heldUpdate)a.heldUpdate(a,sipS);
 }
 
@@ -470,7 +476,7 @@ function switchSpace(to,then){
   const leaveCafe=B.id==='cafe'&&to!=='cafe';if(leaveCafe)leftCafe();
   setTimeout(async()=>{
     if(to==='cafe'){try{await ensureCafe();}catch(e){console.error('cafe',e);fade.classList.remove('on');state.busy=false;return;}}
-    setSpace(to);
+    resetSeat();setSpace(to);
     if(to==='sauna'){P.pos.set(1.5,0,-1);P.yaw=P.yawTarget=0;cam.yaw=Math.PI;saunaSay.visible=true;}
     else if(to==='cafe'){P.pos.set(0,0,1.7);P.yaw=P.yawTarget=Math.PI;cam.yaw=0;if(!cafeSeen){setCafeSeen(true);renderDock();}}
     else{P.pos.set(0,0,-2.6);P.yaw=P.yawTarget=0;cam.yaw=0;}
@@ -486,29 +492,48 @@ const keys={};let walkTarget=null,pendingDoor=null;
 addEventListener('keydown',e=>{if(state.mode==='world')keys[e.key.toLowerCase()]=true;});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 function blocked(x,z){const b=B.bounds;if(x<b.x0||x>b.x1||z<b.z0||z>b.z1)return true;return B.obst.some(o=>x>o.x0-.25&&x<o.x1+.25&&z>o.z0-.25&&z<o.z1+.25);}
-function walkTo(pt){const b=B.bounds;walkTarget=V(clamp(pt.x,b.x0,b.x1),0,clamp(pt.z,b.z0,b.z1));}
+function walkTo(pt){releaseReserved();P.mode="free";const b=B.bounds;walkTarget=V(clamp(pt.x,b.x0,b.x1),0,clamp(pt.z,b.z0,b.z1));}
+/* 앉기와 일어서기 (사우나 고요 input/actions.js, scenes/kit.js seatPos, scenes/seat-style.js seatEnter를 옮김) */
+const WALK_STUCK_SIT=.8;
+const seatPos=s=>V(s.x,s.top+.07-.4,s.z);
+function nearestFreeSeat(pt){let best=null,bd=1e9;for(const s of B.seats){if(s.occ)continue;const d=Math.hypot(s.x-pt.x,s.z-pt.z);if(d<bd){bd=d;best=s;}}return best;}
+function startHop(to,yaw,sit,then,arc,dur){P.mode="hop";P.hop={from:P.pos.clone(),to,t:0,dur:dur||.55,arc:arc===undefined?.32:arc,then};P.yawTarget=yaw;P.sitTarget=sit?1:0;P.moving=false;}
+function releaseReserved(){if(P.pendingSeat&&P.pendingSeat.occ===P)P.pendingSeat.occ=null;P.pendingSeat=null;}
+function standUp(then){const s=P.seat;if(!s){then&&then();return;}if(s.occ===P)s.occ=null;P.seat=null;
+  startHop(s.front.clone(),s.yaw,false,()=>{P.mode="free";then&&then();},.32);}
+function afterStand(fn){if(P.seat){standUp(fn);return;}if(P.mode==="hop")return;fn();}
+function goToSeat(seat){if(!seat)return;if(P.seat){standUp(()=>goToSeat(seat));return;}if(P.mode==="hop")return;
+  walkTo(seat.front);seat.occ=P;P.pendingSeat=seat;P.mode="toSeat";pendingDoor={seat};}
+function sitOn(s){P.pendingSeat=null;P.seat=s;startHop(seatPos(s),s.yaw,true,()=>{P.moving=false;P.mode="seated";},.32);}
+function resetSeat(){if(P.seat&&P.seat.occ===P)P.seat.occ=null;P.seat=null;releaseReserved();P.mode="free";P.hop=null;P.sitBlend=P.sitTarget=0;P.pos.y=0;}
+function updateHop(dt){const h=P.hop;h.t+=dt/h.dur;const t=Math.min(h.t,1);P.pos.lerpVectors(h.from,h.to,t);P.pos.y+=Math.sin(Math.PI*t)*h.arc;
+  if(t>=1){P.hop=null;P.mode="free";h.then&&h.then();}}
 function goToDoor(id){
   if(B.id!=='sauna'){switchSpace('sauna',()=>goToDoor(id));return;}
+  if(P.seat||P.mode==="hop"){afterStand(()=>goToDoor(id));return;}
   const p=byId[id];
   if(p.locked){toast('4차 최종 프로젝트에서 열리는 문이에요 🔒');walkTo(doors[id].front);return;}
   pendingDoor={place:id};walkTo(doors[id].front);
 }
 function movePlayer(dt){
+  if(P.mode==="hop"){if(P.hop)updateHop(dt);return;}
   const sp=2.6;let dx=0,dz=0;
   const f=V(-Math.sin(cam.yaw),0,-Math.cos(cam.yaw)),r=V(Math.cos(cam.yaw),0,-Math.sin(cam.yaw));
   if(keys['w']||keys['arrowup']){dx+=f.x;dz+=f.z;}if(keys['s']||keys['arrowdown']){dx-=f.x;dz-=f.z;}
   if(keys['d']||keys['arrowright']){dx+=r.x;dz+=r.z;}if(keys['a']||keys['arrowleft']){dx-=r.x;dz-=r.z;}
-  if(dx||dz){walkTarget=null;pendingDoor=null;}
+  if(P.mode==="seated"){P.moving=false;if(dx||dz)standUp();return;}
+  if(dx||dz){walkTarget=null;pendingDoor=null;releaseReserved();if(P.mode==="toSeat")P.mode="free";}
   else if(walkTarget){dx=walkTarget.x-P.pos.x;dz=walkTarget.z-P.pos.z;const L=Math.hypot(dx,dz);
     if(L<.08){walkTarget=null;P.moving=false;const pd=pendingDoor;pendingDoor=null;
-      if(pd&&pd.place)enterPlace(pd.place,true);else if(pd&&pd.to)switchSpace(pd.to);else if(pd&&pd.order)receiveOrder(pd.order);return;}}
+      if(pd&&pd.seat)sitOn(pd.seat);else if(pd&&pd.place)enterPlace(pd.place,true);else if(pd&&pd.to)switchSpace(pd.to);else if(pd&&pd.order)receiveOrder(pd.order);return;}}
   const L=Math.hypot(dx,dz);if(!L){P.moving=false;return;}
   const step=Math.min(sp*dt,walkTarget?Math.hypot(walkTarget.x-P.pos.x,walkTarget.z-P.pos.z):sp*dt);
   const nx=P.pos.x+dx/L*step,nz=P.pos.z+dz/L*step;let moved=false;
   if(!blocked(nx,nz)){P.pos.x=nx;P.pos.z=nz;moved=true;}
   else if(!blocked(nx,P.pos.z)){P.pos.x=nx;moved=true;}
   else if(!blocked(P.pos.x,nz)){P.pos.z=nz;moved=true;}
-  P.moving=moved;if(!moved&&walkTarget){walkTarget=null;pendingDoor=null;}
+  P.moving=moved;if(!moved&&walkTarget){const pd=pendingDoor,near=Math.hypot(walkTarget.x-P.pos.x,walkTarget.z-P.pos.z)<=WALK_STUCK_SIT;walkTarget=null;pendingDoor=null;
+    if(pd&&pd.seat&&near)sitOn(pd.seat);else{releaseReserved();P.mode="free";}}
   P.yawTarget=Math.atan2(dx,dz);
   /* 로비: 입구 발 안쪽으로 걸어 들어가면 사우나 */
   if(B.id==='lobby'&&P.moving&&Math.abs(P.pos.x)<1.25&&P.pos.z<ZB+.7+.25)switchSpace('sauna');
@@ -532,11 +557,12 @@ canvas.addEventListener('pointerup',e=>{
     if(h){const u=h.object.userData;
       if(u.kind==='counter'&&B.id==='cafe')openCafeMenu();
       else if(u.kind==='door'&&u.place)goToDoor(u.place);
-      else if(u.kind==='door'&&u.to){ if(B.id==='lobby')switchSpace('sauna'); else {pendingDoor={to:u.to};walkTo(B.lobbyDoor.front);} }
-      else if(u.kind==='banner')openInfo(u.slot);
-      else if(u.kind==='desk')openQuick();
+      else if(u.kind==='door'&&u.to){ if(B.id==='lobby')switchSpace('sauna'); else afterStand(()=>{walkTo(B.lobbyDoor.front);pendingDoor={to:u.to};}); }
+      else if(u.kind==='banner'){if(P.seat)standUp();openInfo(u.slot);}
+      else if(u.kind==='desk'){if(P.seat)standUp();openQuick();}
       else if(u.kind==='cat'&&C)C.petCat(B.cat);
-      else {pendingDoor=null;walkTo(h.point);} }}
+      else if(u.kind==='bench'){const s=nearestFreeSeat(h.point);if(s&&s!==P.seat)goToSeat(s);}
+      else {const t=h.point.clone();afterStand(()=>{walkTo(t);pendingDoor=null;});} }}
   down=null;
 });
 canvas.addEventListener('wheel',e=>{cam.dist=clamp(cam.dist+e.deltaY*.004,2.6,8);},{passive:true});
@@ -591,7 +617,7 @@ function closePlace(){
   placeEl.classList.remove('open');placeEl.setAttribute('aria-hidden','true');
   state.mode='world';
   const id=state.lastDoor;state.lastDoor=null;
-  if(id&&B.id==='sauna'){const d=doors[id];P.pos.copy(d.front).addScaledVector(V(Math.sin(d.yaw),0,Math.cos(d.yaw)),.5);P.yawTarget=P.yaw=d.yaw;}
+  if(id&&B.id==='sauna'){resetSeat();const d=doors[id];P.pos.copy(d.front).addScaledVector(V(Math.sin(d.yaw),0,Math.cos(d.yaw)),.5);P.yawTarget=P.yaw=d.yaw;}
   if(stamps.size===OPEN.length&&!doneShown){doneShown=true;setTimeout(()=>openModal('doneModal'),350);}
 }
 function goNext(p){const i=OPEN.findIndex(x=>x.id===p.id);const nx=OPEN[(i+1)%OPEN.length];state.lastDoor=B.id==='sauna'?nx.id:null;openPlace(nx);}
@@ -748,7 +774,7 @@ function closeCafeMenu(){cafeMenu.hidden=true;aOrder.setAttribute('aria-expanded
 function pulseOrder(){aOrder.classList.remove('pulse');void aOrder.offsetWidth;aOrder.classList.add('pulse');}
 function placeOrder(id){
   const m=menuItem(id);closeCafeMenu();if(!m||B.id!=='cafe'||cafeReceiving||state.busy)return;
-  toast(CAFE.going(itemName(id)));pendingDoor={order:id};walkTo(COUNTER_SPOT);
+  toast(CAFE.going(itemName(id)));afterStand(()=>{walkTo(COUNTER_SPOT);pendingDoor={order:id};});
 }
 function receiveOrder(id){
   const g=B.goyo;if(B.id!=='cafe'||!g)return;

@@ -125,13 +125,14 @@ export function buildCafe(K){
     [[-.8,Math.PI/2],[.8,-Math.PI/2]].forEach(([dx,yaw])=>chair(x+dx,z,yaw));
   }
   function chair(x,z,yaw){
-    const g=new THREE.Group();
-    g.add(mesh(new THREE.BoxGeometry(.42,.04,.42),CM.wood,0,.45,0));
+    const g=new THREE.Group(),kinds=new Map();
+    const seat=mesh(new THREE.BoxGeometry(.42,.04,.42),CM.wood,0,.45,0);g.add(seat);kinds.set(seat,"bench");
     [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]].forEach(([lx,lz])=>g.add(mesh(new THREE.BoxGeometry(.035,.45,.035),CM.white,lx,.225,lz)));
     [-.18,.18].forEach(lx=>g.add(mesh(new THREE.BoxGeometry(.035,.42,.035),CM.white,lx,.67,-.19)));
     g.add(mesh(new THREE.BoxGeometry(.4,.1,.03),CM.white,0,.82,-.19));g.add(mesh(new THREE.BoxGeometry(.4,.05,.03),CM.lemon,0,.66,-.19));
-    place(g,x,z,yaw);
+    place(g,x,z,yaw,kinds);
     B.obst.push({x0:x-.22,x1:x+.22,z0:z-.22,z1:z+.22});
+    B.seats.push({x,z,top:.47,yaw,front:new THREE.Vector3(x,0,z+.55),occ:null});
   }
   function seeded(seed){return ()=>{seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
   const rand=seeded(7);const sr=(a,b)=>a+rand()*(b-a);
