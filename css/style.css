@@ -70,7 +70,7 @@ button{font-family:inherit}
 .viewer{position:relative;border-radius:16px;overflow:hidden;background:#e9e3da;aspect-ratio:16/9;touch-action:pan-y;user-select:none}
 .track{display:flex;height:100%;transition:transform .35s ease}
 .slide{flex:0 0 100%;height:100%;display:grid;place-items:center}
-.slide img{width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none}
+.slide>img{width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none}
 .slide.ph{background:linear-gradient(135deg,#fff,var(--soft));text-align:center;align-content:center;gap:6px;padding:20px}
 .slide.ph .n{font-size:13px;font-weight:800;color:var(--pc)}
 .slide.ph b{font-size:clamp(16px,2.6vw,26px)}
